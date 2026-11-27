@@ -1,3 +1,26 @@
+import json
+import paho.mqtt.client as mqtt
+
+from influxdb_client import InfluxDBClient
+from influxdb_client import Point
+from influxdb_client.client.write_api import SYNCHRONOUS
+
+# ==========================================
+# InfluxDB Configuration
+# ==========================================
+
+INFLUX_URL = "http://localhost:8086"
+
+INFLUX_TOKEN = "PASTE_YOUR_TOKEN_HERE"
+
+INFLUX_ORG = "TPC2"
+
+INFLUX_BUCKET = "TPC2"
+
+# ==========================================
+# Connect to InfluxDB
+# ==========================================
+
 client_db = InfluxDBClient(
     url=INFLUX_URL,
     token=INFLUX_TOKEN,
@@ -9,6 +32,10 @@ write_api = client_db.write_api(
 )
 
 print("Connected to InfluxDB")
+
+# ==========================================
+# MQTT Callback
+# ==========================================
 
 def on_message(client, userdata, msg):
 
@@ -54,6 +81,10 @@ def on_message(client, userdata, msg):
 
     print("Saved:", payload)
 
+# ==========================================
+# MQTT Client
+# ==========================================
+
 mqtt_client = mqtt.Client(
     callback_api_version=mqtt.CallbackAPIVersion.VERSION2
 )
@@ -69,8 +100,6 @@ mqtt_client.subscribe(
     "machine/slider01"
 )
 
-print(
-    "Listening for MQTT data..."
-)
+print("Listening for MQTT data...")
 
 mqtt_client.loop_forever()
